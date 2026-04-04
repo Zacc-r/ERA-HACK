@@ -28,6 +28,14 @@ import {
   endSpan,
   endTrace,
   getTraceStats,
+  startSubAgentTrace,
+  startSubAgentSpan,
+  endSubAgentSpan,
+  endSubAgentTrace,
+  getSubAgentTraceStats,
+  getActiveTraces,
+  getActiveSubAgentTraces,
+  getTraceHistory,
   flushTracing,
 } from './tracing.js';
 
@@ -934,6 +942,8 @@ function assignPokemonToAgents(): void {
 }
 
 const pokemonProgressMap = new Map<string, number>();
+/** Active span ID per sub-agent (for ending spans) */
+const pokemonActiveSpans = new Map<string, string>();
 
 function simulatePokemonActivity(): void {
   for (const sub of pokemonSubAgents) {
@@ -945,6 +955,17 @@ function simulatePokemonActivity(): void {
       pokemonProgressMap.set(sub.id, newProgress);
       broadcast({ type: 'pokemonProgress', subAgentId: sub.id, value: newProgress });
       if (newProgress >= 100) {
+        // Task complete — end span + trace
+        const activeSpanId = pokemonActiveSpans.get(sub.id);
+        if (activeSpanId) {
+          endSubAgentSpan(sub.id, activeSpanId, {
+            inputTokens: randomBetween(30, 300),
+            outputTokens: randomBetween(10, 150),
+            status: 'success',
+          });
+          pokemonActiveSpans.delete(sub.id);
+        }
+        endSubAgentTrace(sub.id, 'success');
         pokemonProgressMap.set(sub.id, 0);
         sub.activity = undefined;
         broadcast({ type: 'pokemonActivity', subAgentId: sub.id, activity: undefined });
@@ -955,13 +976,31 @@ function simulatePokemonActivity(): void {
 
     if (Math.random() < 0.35) {
       if (sub.activity && Math.random() < 0.2) {
+        // Stop current activity — end span + trace
+        const activeSpanId = pokemonActiveSpans.get(sub.id);
+        if (activeSpanId) {
+          endSubAgentSpan(sub.id, activeSpanId, {
+            inputTokens: randomBetween(20, 200),
+            outputTokens: randomBetween(10, 100),
+            status: 'success',
+          });
+          pokemonActiveSpans.delete(sub.id);
+        }
+        endSubAgentTrace(sub.id, 'success');
         sub.activity = undefined;
         pokemonProgressMap.set(sub.id, 0);
         broadcast({ type: 'pokemonActivity', subAgentId: sub.id, activity: undefined });
         broadcast({ type: 'pokemonProgress', subAgentId: sub.id, value: undefined });
       } else if (!sub.activity) {
+        // Start new activity — create trace + span
+        startSubAgentTrace(sub.id, sub.label, sub.parentAgentId);
         const pool = subAgentActivities.get(sub.id) ?? POKEMON_ACTIVITIES;
         sub.activity = pool[Math.floor(Math.random() * pool.length)];
+        const spanId = startSubAgentSpan(sub.id, sub.activity, undefined, {
+          pokemon: sub.pokemon,
+          service: sub.label,
+        });
+        pokemonActiveSpans.set(sub.id, spanId);
         const startProgress = randomBetween(5, 20);
         pokemonProgressMap.set(sub.id, startProgress);
         broadcast({ type: 'pokemonActivity', subAgentId: sub.id, activity: sub.activity });
@@ -1227,6 +1266,22 @@ const pokemonSpritesDir = path.resolve(
 const httpServer = http.createServer((req, res) => {
   let urlPath = req.url?.split('?')[0] || '/';
   if (urlPath === '/') urlPath = '/index.html';
+
+  // ── Trace API endpoints (for backend integration) ──
+  if (urlPath === '/api/traces') {
+    const serializeTrace = (t: { traceId: string; agentId: number; agentName: string; startTime: number; spans: Map<string, unknown>; totalTokens: number; totalCostUsd: number; childTraceIds: string[]; parentTraceId?: string; subAgentId?: string; subAgentLabel?: string }) => ({
+      ...t,
+      spans: [...t.spans.values()],
+    });
+    const data = {
+      agents: getActiveTraces().map(serializeTrace),
+      subAgents: getActiveSubAgentTraces().map(serializeTrace),
+      history: getTraceHistory().slice(-50).map(serializeTrace),
+    };
+    res.writeHead(200, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' });
+    res.end(JSON.stringify(data));
+    return;
+  }
 
   // Serve Pokemon sprites from /pokemon/
   if (urlPath.startsWith('/pokemon/')) {
