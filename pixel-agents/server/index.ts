@@ -971,6 +971,38 @@ function simulatePokemonActivity(): void {
   }
 }
 
+// ── Honcho thought bubbles ───────────────────────────────────────────────────
+
+const HONCHO_THOUGHTS = [
+  'What goes in the README?',
+  'Summarizing user intent...',
+  'Which facts matter here?',
+  'Scoring this interaction...',
+  'How to structure this doc?',
+  'Extracting key insights...',
+  'Drafting session notes...',
+  'What did the user mean?',
+  'Ranking agent outputs...',
+  'Building context window...',
+  'Compiling feedback loop...',
+  'Reflecting on last turn...',
+];
+
+function simulateHonchoThoughts(): void {
+  for (const sub of pokemonSubAgents) {
+    if (sub.label !== 'Honcho') continue;
+
+    if (Math.random() < 0.4) {
+      // Honcho is always thinking — cycle through thoughts
+      const thought = HONCHO_THOUGHTS[Math.floor(Math.random() * HONCHO_THOUGHTS.length)];
+      broadcast({ type: 'pokemonThought', subAgentId: sub.id, thought });
+    } else if (Math.random() < 0.15) {
+      // Briefly clear thought (short pause between thoughts)
+      broadcast({ type: 'pokemonThought', subAgentId: sub.id, thought: undefined });
+    }
+  }
+}
+
 function createMockAgents(): void {
   for (const name of MOCK_AGENT_NAMES) {
     const agent: AgentState = {
@@ -1391,8 +1423,9 @@ getAssets();
 createMockAgents();
 assignPokemonToAgents();
 
-// Simulate Pokemon sub-agent activity
+// Simulate Pokemon sub-agent activity + Honcho thoughts
 setInterval(simulatePokemonActivity, 4000);
+setInterval(simulateHonchoThoughts, 3000);
 
 // Initial scan
 const projectDir = getProjectDirPath(PROJECT_DIR);

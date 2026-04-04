@@ -4,6 +4,7 @@ import { toMajorMinor } from './changelogData.js';
 import { BottomToolbar } from './components/BottomToolbar.js';
 import { ChangelogModal } from './components/ChangelogModal.js';
 import { DebugView } from './components/DebugView.js';
+import { GuardrailBar } from './components/GuardrailBar.js';
 import { VersionIndicator } from './components/VersionIndicator.js';
 import { ZoomControls } from './components/ZoomControls.js';
 import { PULSE_ANIMATION_DURATION_SEC } from './constants.js';
@@ -144,6 +145,10 @@ function App() {
         const id = msg.subAgentId as string;
         const progress = msg.value as number | undefined;
         setPokemonSubAgents((prev) => prev.map((p) => (p.id === id ? { ...p, progress } : p)));
+      } else if (msg.type === 'pokemonThought') {
+        const id = msg.subAgentId as string;
+        const thought = msg.thought as string | undefined;
+        setPokemonSubAgents((prev) => prev.map((p) => (p.id === id ? { ...p, thought } : p)));
       }
     };
     window.addEventListener('message', handler);
@@ -294,6 +299,8 @@ function App() {
         .pixel-agents-pulse { animation: pixel-agents-pulse ${PULSE_ANIMATION_DURATION_SEC}s ease-in-out infinite; }
         .pixel-agents-migration-btn:hover { filter: brightness(0.8); }
       `}</style>
+
+      <GuardrailBar />
 
       <OfficeCanvas
         officeState={officeState}
