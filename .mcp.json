@@ -1,0 +1,71 @@
+{
+  "mcpServers": {
+    "seedvault": {
+      "command": "/opt/homebrew/bin/python3",
+      "args": ["/Users/minghu/code/IBM-HACK/seedvault/server.py", "--stdio"],
+      "env": {
+        "SEEDVAULT_MCP_CALLER": "hermes",
+        "SEEDVAULT_DATA_DIR": "/Users/minghu/.seedvault/data"
+      }
+    },
+    "codebase-index": {
+      "command": "/opt/homebrew/bin/python3",
+      "args": ["/Users/minghu/code/IBM-HACK/codebase-index-mcp/server.py", "--stdio"],
+      "env": {
+        "CODEBASE_ROOT": "/Users/minghu/code/IBM-HACK"
+      }
+    },
+    "codebase-query": {
+      "command": "/opt/homebrew/bin/python3",
+      "args": ["/Users/minghu/code/IBM-HACK/codebase-query-mcp/server.py", "--stdio"],
+      "env": {
+        "CODEBASE_ROOT": "/Users/minghu/code/IBM-HACK"
+      }
+    },
+    "claude-code-mcp": {
+      "command": "/opt/homebrew/bin/python3",
+      "args": ["/Users/minghu/code/IBM-HACK/claude-code-mcp/server.py", "--stdio"],
+      "env": {
+        "PYTHONPATH": "/Users/minghu/code/IBM-HACK/claude-code-mcp",
+        "GIT_REPO_ROOT": "/Users/minghu/code/IBM-HACK"
+      }
+    },
+    "midas-financial": {
+      "command": "/opt/homebrew/bin/python3",
+      "args": ["/Users/minghu/code/IBM-HACK/midas/src/mcp/unified_server.py", "--stdio"],
+      "env": {
+        "PYTHONPATH": "/Users/minghu/code/IBM-HACK/midas"
+      }
+    },
+    "midas-governance": {
+      "command": "/opt/homebrew/bin/python3",
+      "args": ["/Users/minghu/code/IBM-HACK/ai-tools/scripts/mcp_governance.py", "--stdio"],
+      "env": {}
+    },
+    "midas-gl-validator": {
+      "command": "/opt/homebrew/bin/python3",
+      "args": ["/Users/minghu/code/IBM-HACK/ai-tools/scripts/mcp_gl_validator.py", "--stdio"],
+      "env": {}
+    },
+    "midas-tavily-finance": {
+      "command": "/opt/homebrew/bin/python3",
+      "args": ["/Users/minghu/code/IBM-HACK/ai-tools/scripts/mcp_tavily_finance.py", "--stdio"],
+      "env": {}
+    },
+    "midas-training-harvest": {
+      "command": "/opt/homebrew/bin/python3",
+      "args": ["/Users/minghu/code/IBM-HACK/ai-tools/scripts/mcp_training_harvest.py", "--stdio"],
+      "env": {}
+    },
+    "midas-redis": {
+      "command": "/opt/homebrew/bin/python3",
+      "args": ["/Users/minghu/code/IBM-HACK/ai-tools/scripts/mcp_redis.py", "--stdio"],
+      "env": {}
+    },
+    "midas-audit": {
+      "command": "/opt/homebrew/bin/python3",
+      "args": ["/Users/minghu/code/IBM-HACK/ai-tools/scripts/mcp_audit.py", "--stdio"],
+      "env": {}
+    }
+  }
+}

@@ -691,7 +691,7 @@ function checkStaleAgents(): void {
 
 // ── Named mock agents ────────────────────────────────────────────────────────
 
-const MOCK_AGENT_NAMES = ['DevOps'];
+const MOCK_AGENT_NAMES = ['Hermes', 'Midas'];
 
 const MOCK_ACTIVITIES: Array<{ toolName: string; status: string; durationMs: [number, number] }> = [
   { toolName: 'Read', status: 'Reading config.ts', durationMs: [2000, 5000] },
@@ -830,41 +830,80 @@ const POKEMON_POOL = [
   'eevee',
 ];
 
-/** DevOps sub-agent definitions: service name -> pokemon + activities */
-const DEVOPS_SUBAGENTS: Array<{ label: string; pokemon: string; activities: string[] }> = [
+/** Hermes sub-agents: orchestration, coding, infrastructure MCPs */
+const HERMES_SUBAGENTS: Array<{ label: string; pokemon: string; activities: string[] }> = [
   {
-    label: 'Vercel',
-    pokemon: 'porygon',
-    activities: ['Deploying...', 'Building edge fn', 'Invalidating CDN', 'Promoting to prod'],
-  },
-  {
-    label: 'Github',
+    label: 'Git/GitHub',
     pokemon: 'magnemite',
-    activities: ['Pushing to main', 'Running CI', 'Merging PR #42', 'Syncing repos'],
+    activities: ['Pushing to main', 'Running CI', 'Merging PR #42', 'Reviewing diff', 'Creating branch'],
   },
   {
-    label: 'Doppler',
-    pokemon: 'voltorb',
-    activities: ['Rotating secrets', 'Syncing env vars', 'Auditing access', 'Encrypting keys'],
-  },
-  {
-    label: 'Clerk',
-    pokemon: 'cleffa',
-    activities: ['Validating JWT', 'Syncing users', 'Refreshing session', 'Checking auth'],
-  },
-  {
-    label: 'Vault',
+    label: 'Docker',
     pokemon: 'nosepass',
-    activities: ['Sealing secrets', 'Rotating tokens', 'Auditing policies', 'Encrypting data'],
+    activities: ['Building image', 'Starting container', 'Checking health', 'Cleaning up', 'Pulling image'],
   },
   {
-    label: 'Supabase',
+    label: 'Codebase Index',
+    pokemon: 'porygon',
+    activities: ['Indexing files', 'Extracting symbols', 'Building call graph', 'Searching code'],
+  },
+  {
+    label: 'Codebase Query',
+    pokemon: 'voltorb',
+    activities: ['Tracing callers', 'Analyzing deps', 'Finding patterns', 'Checking TODOs'],
+  },
+  {
+    label: 'SeedVault',
+    pokemon: 'cleffa',
+    activities: ['Writing notes', 'Searching vault', 'Updating KG', 'Syncing state'],
+  },
+  {
+    label: 'Langfuse',
+    pokemon: 'litwick',
+    activities: ['Logging trace', 'Scoring output', 'Fetching metrics', 'Checking sessions'],
+  },
+  {
+    label: 'Ground Truth',
+    pokemon: 'togepi',
+    activities: ['Checking injection', 'Validating output', 'Verifying goals', 'Auditing trail'],
+  },
+];
+
+/** Midas sub-agents: financial analysis MCPs */
+const MIDAS_SUBAGENTS: Array<{ label: string; pokemon: string; activities: string[] }> = [
+  {
+    label: 'Financial',
+    pokemon: 'pikachu',
+    activities: ['Fetching quote', 'Analyzing ratios', 'Pricing bond', 'Computing risk', 'SEC filings'],
+  },
+  {
+    label: 'Governance',
+    pokemon: 'eevee',
+    activities: ['Checking policy', 'Verifying budget', 'Approving tier', 'Auditing compliance'],
+  },
+  {
+    label: 'GL Validator',
+    pokemon: 'azurill',
+    activities: ['Validating account', 'Checking category', 'Suggesting GL code'],
+  },
+  {
+    label: 'Tavily Finance',
+    pokemon: 'emolga',
+    activities: ['Harvesting data', 'Scraping SEC', 'Extracting invoices', 'Searching finance'],
+  },
+  {
+    label: 'Training Harvest',
+    pokemon: 'mareep',
+    activities: ['Collecting examples', 'Tokenizing data', 'Exporting JSONL', 'Deduping entries'],
+  },
+  {
+    label: 'Redis Pipeline',
     pokemon: 'mudkip',
-    activities: ['Running migration', 'Syncing realtime', 'Indexing tables', 'Backing up DB'],
+    activities: ['Syncing to finetune', 'Staging data', 'Checking consistency', 'Counting tokens'],
   },
   {
     label: 'Honcho',
-    pokemon: 'eevee',
+    pokemon: 'cubchoo',
     activities: ['Managing sessions', 'Updating context', 'Processing facts', 'Scoring agents'],
   },
 ];
@@ -906,9 +945,13 @@ function assignPokemonToAgents(): void {
     const agent = agents.get(agentId);
     if (!agent) continue;
 
-    if (agent.folderName === 'DevOps') {
-      // Assign all 7 DevOps sub-agents
-      DEVOPS_SUBAGENTS.forEach((def, i) => {
+    const subagentDefs =
+      agent.folderName === 'Hermes' ? HERMES_SUBAGENTS :
+      agent.folderName === 'Midas' ? MIDAS_SUBAGENTS :
+      null;
+
+    if (subagentDefs) {
+      subagentDefs.forEach((def, i) => {
         const sub: PokemonSubAgent = {
           id: `poke-${agentId}-${i}`,
           parentAgentId: agentId,
@@ -1025,6 +1068,8 @@ const HONCHO_THOUGHTS = [
   'Building context window...',
   'Compiling feedback loop...',
   'Reflecting on last turn...',
+  'Is Midas aligned?',
+  'Checking goal drift...',
 ];
 
 function simulateHonchoThoughts(): void {
