@@ -1,0 +1,3 @@
+# MCP configs (may contain secrets / machine-specific paths)
+.mcp.json
+.cursor/mcp.json
